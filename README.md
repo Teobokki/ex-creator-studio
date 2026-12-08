@@ -18,6 +18,28 @@ The **REX BOARD** shows one character or piece of art. It is the screen the app 
 - **Download.** Renders the lip-sync animation and the voice into an H.264/AAC MP4. It saves to `Downloads\EX CREATOR STUDIO <date time>.mp4`.
 - **Check for updates.** Reads `latest.json` from this repo and installs newer versions.
 
+## New in 1.6.0
+
+### Emblade Starheart Studio™: a scene-based image board (no lip sync)
+
+![Emblade Starheart Studio™](docs/screenshot_emblade_studio.png)
+
+A new tab, **Emblade Starheart Studio™**, is an image board in the REX BOARD style with no lip sync, no voice and no mouth animation. It starts empty: nothing is added until you add images from your Downloads folder. REX BOARD and the other tabs work exactly as before.
+
+- **Scenes, like PDF pages.** The SCENES strip on the left has **+ ADD SCENE**, Copy (duplicate), Delete and up/down reorder buttons, with a thumbnail for every scene. Step through them with the previous/next arrows. Each scene keeps its own images.
+- **Add images** with **Add image** (opens in Downloads, pick several at once), by dragging files onto the board, or with Ctrl+V.
+- **ADD SCREENSHOT** hides the app for a moment, captures the screen and adds it to the scene. You can also paste a screenshot with Ctrl+V (PrtScn / Win+Shift+S). Screenshots go into the ARCHIVE like any other image, and you can move and resize them.
+- **ARCHIVE.** The panel on the right holds every image you have added in the project, from any scene. Click one to use it in the current scene without uploading it again. Right-click an image to remove it from the project.
+- **Layout per scene:**
+  - **FREE:** move images, resize from a corner (or with the mouse wheel), Bring to front, Delete image.
+  - **AUTO COLLAGE:** choose how many images to use (1 to 24 with **− / +**) and they fill the scene as a neat grid. Each scene prefers different images from the archive.
+  - **ARCHIVE:** the same grid, but you choose. Click a slot, then click an image in the ARCHIVE. Drag one slot onto another to swap them.
+- **Narration (TTS), no lip sync.** Every scene has its own narration text box and voice, ported from EPISODIA's voice system. English voices are the default: English (US) Aria, Guy and Jenny, and English (UK) Sonia and Ryan, plus Korean and Japanese. If the online voice can't be reached, it falls back to an installed Windows voice, which works offline. **Play narration** (or Ctrl+Enter) previews it. **Use for all scenes** copies the voice to every scene.
+- **DOWNLOAD VIDEO** renders all scenes, in order, into one MP4 with their narration. It uses EPISODIA's encoder settings: H.264 (yuv420p), 1280x720, 24 fps, AAC 48 kHz, faststart, so it uploads to YouTube. Each scene lasts as long as its narration (at least 4 s, and 4 s when it has none) with a slow push-in and a crossfade into the next scene. A progress bar shows the render, and a save dialog opens in Downloads.
+- **Bin** clears the whole board. **Download** saves the current scene as a 1920x1080 PNG. **All scenes** saves a PNG per scene plus one multi-page PDF in a new folder in Downloads.
+- **Save / Open** keep the whole project (scenes, layouts and images) in one `.emblade` file.
+- The tab bar now sits on its own row so all six tabs fit.
+
 ## New in 1.5.5
 
 - Lip sync now looks like the store presenter: both lips stay full and keep their shape, real photos get a natural rosy lip tone (no lipstick look), and the mouth opens to a soft dark-red gap with a hint of upper teeth, lighter low in the middle and tapering into the corners.
