@@ -28,7 +28,6 @@ A new tab, **Emblade Starheart Studio™**, is an image board in the REX BOARD s
 
 - **Scenes, like PDF pages.** The SCENES strip on the left has **+ ADD SCENE**, Copy (duplicate), Delete and up/down reorder buttons, with a thumbnail for every scene. Step through them with the previous/next arrows. Each scene keeps its own images.
 - **Add images** with **Add image** (opens in Downloads, pick several at once), by dragging files onto the board, or with Ctrl+V.
-- **ADD SCREENSHOT** hides the app for a moment, captures the screen and adds it to the scene. You can also paste a screenshot with Ctrl+V (PrtScn / Win+Shift+S). Screenshots go into the ARCHIVE like any other image, and you can move and resize them.
 - **ARCHIVE.** The panel on the right holds every image you have added in the project, from any scene. Click one to use it in the current scene without uploading it again. Right-click an image to remove it from the project.
 - **Layout per scene:**
   - **FREE:** move images, resize from a corner (or with the mouse wheel), Bring to front, Delete image.

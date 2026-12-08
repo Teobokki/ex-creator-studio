@@ -72,7 +72,6 @@ class EmbladePanel(tk.Frame):
         bar = tk.Frame(self, bg=u.BG); bar.pack(fill="x", padx=16, pady=(6, 4))
         Btn(bar, "\u2b06  Add image", self.add_images, fill=u.RED, fg="white", hover=u.RED2).pack(side="left")
         Btn(bar, "+  ADD SCENE", self.add_scene, fill=u.CARD2).pack(side="left", padx=(8, 0))
-        Btn(bar, "\u25a3  ADD SCREENSHOT", self.take_screenshot, fill=u.CARD2).pack(side="left", padx=(8, 0))
         Btn(bar, "\u25c0", lambda: self.go(-1), padx=10).pack(side="left", padx=(16, 0))
         self.lbl_scene = tk.Label(bar, text="", bg=u.BG, fg=u.TXT, font=(F, 10, "bold"), width=14); self.lbl_scene.pack(side="left")
         Btn(bar, "\u25b6", lambda: self.go(1), padx=10).pack(side="left")
@@ -333,32 +332,6 @@ class EmbladePanel(tk.Frame):
             self.add_paths(im)
         else:
             self.say("Nothing to paste (copy an image or a screenshot first).", self.ui.AMBER)
-
-    def take_screenshot(self):
-        """Hide the app, grab the screen, and add it to this scene (and the ARCHIVE) like any other image."""
-        try:
-            from PIL import ImageGrab
-        except Exception:
-            self.say("Screenshots aren't available on this PC.", self.ui.AMBER); return
-        app = self.app
-        self.say("Taking a screenshot\u2026")
-        app.withdraw()
-
-        def grab():
-            im = err = None
-            try:
-                try: im = ImageGrab.grab(all_screens=True)
-                except TypeError: im = ImageGrab.grab()
-            except Exception as e:
-                err = e
-            app.deiconify(); app.lift()
-            if im is None:
-                self.say("Couldn't take a screenshot%s." % (": %s" % err if err else ""), self.ui.RED2); return
-            im = im.convert("RGBA")
-            if max(im.size) > 2048: im.thumbnail((2048, 2048), Image.LANCZOS)
-            self._place(self._arch_add(im, "Screenshot " + time.strftime("%H%M%S")), new=True); self.changed()
-            self.say("Screenshot added to scene %d and to the ARCHIVE." % (self.cur + 1), self.ui.GREEN)
-        app.after(450, grab)
 
     def _place(self, aid, new=False, replace_sel=False):
         """Put archive image `aid` on the current scene: a free item, or a collage slot."""
