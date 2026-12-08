@@ -1,11 +1,11 @@
 {
-  "version": "1.5.6",
-  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.5.6/EX.CREATOR.STUDIO.Setup.1.5.6.exe",
-  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.5.6/EX.CREATOR.STUDIO.Setup.1.5.6.exe",
-  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.5.6/EX.CREATOR.STUDIO.Portable.1.5.6.exe",
-  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.5.6",
-  "sha256": "4ddfc9f247ca7727175e3b937dc080e27d05185ef54800782031deed66ffa83a",
-  "portable_sha256": "a475423af02416e91f216029c645f500f33986626332108d7506474881442ea1",
-  "released": "2026-11-22",
-  "notes": "Lip sync fix: the moving mouth now sits exactly on the character's real lips (no more mouth under the lower lip or on the chin), on REX BOARD, EX STUDIO and the downloaded MP4. 3D-rendered characters get the natural rosy mouth with a soft dark-red gap and a hint of teeth. Portable is now a single standalone .exe."
+  "version": "1.6.0",
+  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.0/EX.CREATOR.STUDIO.Setup.1.6.0.exe",
+  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.0/EX.CREATOR.STUDIO.Setup.1.6.0.exe",
+  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.0/EX.CREATOR.STUDIO.Portable.1.6.0.exe",
+  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.0",
+  "sha256": "5eb218fbb583db5a71cba56084988c414dfc868e05d7f85d68d8712478661158",
+  "portable_sha256": "6545f555a34326b48f52f00fd8ad40339b672bf791d11aa07e27253915449704",
+  "released": "2026-12-08",
+  "notes": "New tab: Emblade Starheart Studio™, a scene-based image board with no lip sync. Add scenes like PDF pages, add images (Downloads, drop, paste or ADD SCREENSHOT), reuse them from the ARCHIVE, and lay each scene out freely, as an AUTO COLLAGE or by picking from the ARCHIVE. Each scene has English narration (TTS), and DOWNLOAD VIDEO renders all scenes into one YouTube-ready MP4. Also PNG, PDF and project save. The other tabs are unchanged."
 }
