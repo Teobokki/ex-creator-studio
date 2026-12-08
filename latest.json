@@ -1,11 +1,11 @@
 {
-  "version": "1.6.0",
-  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.0/EX.CREATOR.STUDIO.Setup.1.6.0.exe",
-  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.0/EX.CREATOR.STUDIO.Setup.1.6.0.exe",
-  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.0/EX.CREATOR.STUDIO.Portable.1.6.0.exe",
-  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.0",
-  "sha256": "5eb218fbb583db5a71cba56084988c414dfc868e05d7f85d68d8712478661158",
-  "portable_sha256": "6545f555a34326b48f52f00fd8ad40339b672bf791d11aa07e27253915449704",
+  "version": "1.6.1",
+  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.1/EX.CREATOR.STUDIO.Setup.1.6.1.exe",
+  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.1/EX.CREATOR.STUDIO.Setup.1.6.1.exe",
+  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.1/EX.CREATOR.STUDIO.Portable.1.6.1.exe",
+  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.1",
+  "sha256": "73c5c67232dfdb1dfac534acfe6d0ca1add409bd1aa9bcf62687002dd9080ac3",
+  "portable_sha256": "8ca02a0b55df6ba3402a1fc44247330cc59bd409d4120c728fea7e8841da73f1",
   "released": "2026-12-08",
-  "notes": "New tab: Emblade Starheart Studio™, a scene-based image board with no lip sync. Add scenes like PDF pages, add images (Downloads, drop, paste or ADD SCREENSHOT), reuse them from the ARCHIVE, and lay each scene out freely, as an AUTO COLLAGE or by picking from the ARCHIVE. Each scene has English narration (TTS), and DOWNLOAD VIDEO renders all scenes into one YouTube-ready MP4. Also PNG, PDF and project save. The other tabs are unchanged."
+  "notes": "Removed the ADD SCREENSHOT button from the Emblade Starheart Studio™ tab. Add images with Add image, drag and drop, or Ctrl+V. Nothing else changed."
 }
