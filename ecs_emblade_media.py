@@ -23,6 +23,7 @@ VOICES = [
     ("English (UK) \u2013 Ryan, male", "edge:en-GB-RyanNeural", "en-GB"),
     ("\ud55c\uad6d\uc5b4 (Korean) \u2013 SunHi", "edge:ko-KR-SunHiNeural", "ko-KR"),
     ("\u65e5\u672c\u8a9e (Japanese) \u2013 Nanami", "edge:ja-JP-NanamiNeural", "ja-JP"),
+    ("Japanese \u2013 Keita (male)", "edge:ja-JP-KeitaNeural", "ja-JP"),
 ]
 DEFAULT_VOICE = VOICES[0][1]
 

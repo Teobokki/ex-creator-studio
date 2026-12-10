@@ -1,7 +1,7 @@
 #!/bin/bash
 # EX CREATOR STUDIO build (Wine): onedir app -> Inno Setup installer, plus a standalone portable .exe.
 set -e
-VER=1.6.1
+VER=1.6.2
 cd "$(dirname "$0")"
 export PATH=/workspace/wine-portable/current/bin:$PATH WINEPREFIX=/workspace/exwifi/.wine WINEDEBUG=-all
 rm -rf build dist
