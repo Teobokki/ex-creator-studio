@@ -1,11 +1,11 @@
 {
-  "version": "1.6.1",
-  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.1/EX.CREATOR.STUDIO.Setup.1.6.1.exe",
-  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.1/EX.CREATOR.STUDIO.Setup.1.6.1.exe",
-  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.1/EX.CREATOR.STUDIO.Portable.1.6.1.exe",
-  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.1",
-  "sha256": "73c5c67232dfdb1dfac534acfe6d0ca1add409bd1aa9bcf62687002dd9080ac3",
-  "portable_sha256": "8ca02a0b55df6ba3402a1fc44247330cc59bd409d4120c728fea7e8841da73f1",
-  "released": "2026-12-08",
-  "notes": "Removed the ADD SCREENSHOT button from the Emblade Starheart Studio™ tab. Add images with Add image, drag and drop, or Ctrl+V. Nothing else changed."
+  "version": "1.6.2",
+  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.2/EX.CREATOR.STUDIO.Setup.1.6.2.exe",
+  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.2/EX.CREATOR.STUDIO.Setup.1.6.2.exe",
+  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.2/EX.CREATOR.STUDIO.Portable.1.6.2.exe",
+  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.2",
+  "sha256": "b2f2a7f8017a82cc38b6fd264da4a212bd87288e9938023618b24bff21368b05",
+  "portable_sha256": "9357b0c1f14ac9b492c3166af6b08e71f4d670a0fe33db1b6ce169d9c3da8974",
+  "released": "2026-12-10",
+  "notes": "Emblade Starheart Studio™: new male Japanese voice 'Japanese – Keita (male)'. All other voices and everything else are unchanged."
 }
