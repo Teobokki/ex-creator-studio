@@ -1,11 +1,11 @@
 {
-  "version": "1.6.2",
-  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.2/EX.CREATOR.STUDIO.Setup.1.6.2.exe",
-  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.2/EX.CREATOR.STUDIO.Setup.1.6.2.exe",
-  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.2/EX.CREATOR.STUDIO.Portable.1.6.2.exe",
-  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.2",
-  "sha256": "b2f2a7f8017a82cc38b6fd264da4a212bd87288e9938023618b24bff21368b05",
-  "portable_sha256": "9357b0c1f14ac9b492c3166af6b08e71f4d670a0fe33db1b6ce169d9c3da8974",
-  "released": "2026-12-10",
-  "notes": "Emblade Starheart Studio™: new male Japanese voice 'Japanese – Keita (male)'. All other voices and everything else are unchanged."
+  "version": "1.6.3",
+  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.3/EX.CREATOR.STUDIO.Setup.1.6.3.exe",
+  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.3/EX.CREATOR.STUDIO.Setup.1.6.3.exe",
+  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.3/EX.CREATOR.STUDIO.Portable.1.6.3.exe",
+  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.3",
+  "sha256": "2f9d473bcbfd6b5d29bec614724c6e13a8b9dcfd60db0de1578a1a06a98619b2",
+  "portable_sha256": "0beafcc9929cba939ef99b2c3271c0cb4bed81f6ed1d4232b68c6eea5d9aa3d5",
+  "released": "2026-12-13",
+  "notes": "Emblade Starheart Studio™: narration sounds more human. New natural default voice (English (US) Ava) plus Andrew, Emma and Brian, a slower pace with natural pauses, retries for the online voice, and a clear notice when it falls back to an offline Windows voice. All existing voices are kept."
 }
