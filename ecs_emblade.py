@@ -116,6 +116,7 @@ class EmbladePanel(tk.Frame):
         self.b_stop = Btn(vr, "\u25a0  Stop", self.stop_voice, padx=10, pady=5, font=(F, 9, "bold")); self.b_stop.pack(side="right")
         Btn(vr, "\u25b6  Play narration", self.play, fill=u.RED, fg="white", hover=u.RED2, padx=10, pady=5, font=(F, 9, "bold")).pack(side="right", padx=(0, 8))
         tk.Label(vr, text="Ctrl+Enter", bg=u.PANEL, fg=u.DIM, font=(F, 8)).pack(side="right", padx=8)
+        self.lbl_note = tk.Label(nar, text="", bg=u.PANEL, fg=u.AMBER, font=(F, 8), anchor="w", justify="left", wraplength=900)
         self.prog = ttk.Progressbar(srow, style="red.Horizontal.TProgressbar", length=180, mode="determinate", maximum=1.0)
         mid = tk.Frame(self, bg=u.BG); mid.pack(fill="both", expand=True, padx=16, pady=(0, 6))
         left = tk.Frame(mid, bg=u.PANEL, width=176, highlightbackground=u.BORDER, highlightthickness=1); left.pack(side="left", fill="y"); left.pack_propagate(False)
@@ -177,17 +178,28 @@ class EmbladePanel(tk.Frame):
         key = sc.get("voice", media.DEFAULT_VOICE)
         def work():
             try:
-                wav, sec, eng = media.synth(text, key); err = None
+                wav, sec, eng = media.synth(text, key); err = None; note = media.info.get("note", "")
             except Exception as ex:
-                wav = sec = eng = None; err = str(ex)
-            self.after(0, lambda: self._played(wav, sec, eng, err))
+                wav = sec = eng = None; err = str(ex); note = ""
+            self.after(0, lambda: self._played(wav, sec, eng, err, note))
         threading.Thread(target=work, daemon=True).start()
 
-    def _played(self, wav, sec, eng, err):
+    def _played(self, wav, sec, eng, err, note=""):
+        self.set_note(note)
         if err:
             self.say("Couldn't make the voice: %s" % err[:200], self.ui.RED2); return
         self.player.play(wav)
-        self.say("Playing narration \u00b7 %.1f s \u00b7 %s" % (sec, "Windows voice (offline)" if eng == "windows" else ("saved" if eng == "cache" else "online voice")), self.ui.GREEN)
+        if str(eng).startswith("windows"):
+            self.say("Playing narration \u00b7 %.1f s \u00b7 offline Windows voice" % sec, self.ui.AMBER)
+        else:
+            self.say("Playing narration \u00b7 %.1f s \u00b7 %s" % (sec, "natural online voice (saved)" if eng == "cache" else "natural online voice"), self.ui.GREEN)
+
+    def set_note(self, text):
+        """Small amber notice under the voice row; shown only while the offline Windows voice is in use."""
+        if text:
+            self.lbl_note.configure(text=text); self.lbl_note.pack(fill="x", padx=12, pady=(0, 6))
+        else:
+            self.lbl_note.pack_forget()
 
     def stop_voice(self):
         try: self.player.stop()

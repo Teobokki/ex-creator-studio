@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 APP = "EX CREATOR STUDIO"
-APP_VERSION = "1.6.2"
+APP_VERSION = "1.6.3"
 COPYRIGHT = "\u00a92026 EX Inc./HYPERION DIGITAL \u00a92026"
 REPO = "Teobokki/ex-creator-studio"
 UPDATE_URL = "https://raw.githubusercontent.com/%s/main/latest.json" % REPO
@@ -962,7 +962,26 @@ class Studio(tk.Tk):
         self.destroy()
 
 
+def _tts_selftest(out_dir):
+    """`EX CREATOR STUDIO.exe --tts-selftest <folder>`: makes one sentence with the default online voice and writes tts_selftest.txt
+    (works in the packaged exe, which has no console), so the bundled narration engine can be checked."""
+    import traceback
+    os.makedirs(out_dir, exist_ok=True); lines = []
+    try:
+        import ecs_emblade_media as M, edge_tts
+        lines.append("edge_tts %s" % getattr(edge_tts, "__version__", "?"))
+        wav, sec, eng = M.synth("This is a short test of the natural narration voice. It should sound like a person, not a robot.", M.DEFAULT_VOICE)
+        shutil.copyfile(wav, os.path.join(out_dir, "selftest.wav"))
+        lines.append("engine=%s seconds=%.2f fallback=%s note=%s" % (eng, sec, M.info["fallback"], M.info["note"]))
+    except Exception:
+        lines.append("ERROR " + traceback.format_exc())
+    with open(os.path.join(out_dir, "tts_selftest.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--tts-selftest":
+        _tts_selftest(sys.argv[2]); return
     app = Studio()  # board starts empty: only an image the user uploads is ever shown
     app.mainloop()
 

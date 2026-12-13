@@ -15,7 +15,13 @@ OUT_W, OUT_H = 1280, 720
 ZOOM_END = 1.06                     # slow push-in on each scene (EPISODIA uses 1.12 on single pictures)
 
 # (label, key, culture). Edge neural voices need internet; every one falls back to an installed Windows voice, offline.
+# The "(natural)" voices are Microsoft's conversational/expressive neural voices (service tags: Conversation, Expressive/Warm);
+# Aria, Guy and the other older voices are tagged News/Novel, which is why they read like a newsreader.
 VOICES = [
+    ("English (US) \u2013 Ava, female (natural)", "edge:en-US-AvaMultilingualNeural", "en-US"),
+    ("English (US) \u2013 Andrew, male (natural)", "edge:en-US-AndrewMultilingualNeural", "en-US"),
+    ("English (US) \u2013 Emma, female (natural)", "edge:en-US-EmmaMultilingualNeural", "en-US"),
+    ("English (US) \u2013 Brian, male (natural)", "edge:en-US-BrianMultilingualNeural", "en-US"),
     ("English (US) \u2013 Aria, female", "edge:en-US-AriaNeural", "en-US"),
     ("English (US) \u2013 Guy, male", "edge:en-US-GuyNeural", "en-US"),
     ("English (US) \u2013 Jenny, female", "edge:en-US-JennyNeural", "en-US"),
@@ -26,6 +32,10 @@ VOICES = [
     ("Japanese \u2013 Keita (male)", "edge:ja-JP-KeitaNeural", "ja-JP"),
 ]
 DEFAULT_VOICE = VOICES[0][1]
+RATE_EN, RATE_OTHER = "-6%", "-4%"     # a touch slower than the service default, which reads quickly
+PAUSE_SENTENCE, PAUSE_CLAUSE = 0.42, 0.20
+CACHE_VER = "v2"
+info = {"fallback": False, "voice": "", "reason": "", "note": ""}   # filled by synth(); the UI shows the note
 
 
 def clean(text):
@@ -55,14 +65,94 @@ def _to_wav(src, dst):
         raise RuntimeError(p.stderr.decode("utf-8", "replace")[-200:] or "wav convert failed")
 
 
-def _edge(text, voice, mp3):
+def _split(text):
+    """Split narration into (chunk, pause_after_seconds). Sentences always; long sentences also at commas.
+    Each chunk is spoken separately, then joined with a short silence, so the delivery breathes like a person."""
+    cjk = bool(re.search(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]", text))
+    sents = [x.strip() for x in re.split(r"(?<=[.!?\u2026])\s+|(?<=[\u3002\uff01\uff1f])", text) if x.strip()]
+    limit, minlen = (40, 8) if cjk else (90, 20)
+    out = []
+    for sn in sents:
+        parts = [sn]
+        if len(sn) > limit:
+            cl = [x for x in re.split(r"(?<=[,;:\u3001\uff0c\uff1b\uff1a])\s*", sn) if x.strip()]
+            parts = []; cur = ""
+            for c in cl:
+                cur += c if not cur or cjk else " " + c
+                if len(cur) >= minlen:
+                    parts.append(cur); cur = ""
+            if cur:
+                if parts and len(cur) < minlen: parts[-1] += ("" if cjk else " ") + cur
+                else: parts.append(cur)
+        for i, pt in enumerate(parts):
+            out.append((pt.strip(), PAUSE_SENTENCE if i == len(parts) - 1 else PAUSE_CLAUSE))
+    out = [(t, p) for t, p in out if re.search(r"\w", t)]
+    if out: out[-1] = (out[-1][0], 0.0)
+    return out or [(text, 0.0)]
+
+
+def _is_net_error(msg):
+    return bool(re.search(r"getaddrinfo|Cannot connect|ClientConnector|Name or service|Network is unreachable|timed out|Timeout|"
+                          r"TimeoutError|Connection (reset|refused|aborted)|SSL|certificate|WinError 10|11001|socket", msg, re.I))
+
+
+def _edge_bytes(chunks, voice, rate):
+    """Fetch every chunk from the online neural voice (3 tries each, short back-off). Returns [mp3 bytes]. Raises with a clear reason."""
     import asyncio, edge_tts
 
-    async def go():
-        await edge_tts.Communicate(text, voice).save(mp3)
-    asyncio.run(go())
-    if not os.path.isfile(mp3) or os.path.getsize(mp3) < 200:
-        raise RuntimeError("edge-tts returned no audio")
+    async def one(text):
+        last = None
+        for attempt in range(3):
+            try:
+                async def go():
+                    buf = bytearray()
+                    async for m in edge_tts.Communicate(text, voice, rate=rate, connect_timeout=12, receive_timeout=45).stream():
+                        if m["type"] == "audio": buf += m["data"]
+                    return bytes(buf)
+                data = await asyncio.wait_for(go(), 70)
+                if len(data) < 300: raise RuntimeError("the voice service sent no audio")
+                return data
+            except Exception as e:
+                last = e; await asyncio.sleep(0.8 * (attempt + 1))
+        raise RuntimeError("%s: %s" % (type(last).__name__, last))
+
+    async def run():
+        sem = asyncio.Semaphore(3)
+        async def lim(t):
+            async with sem: return await one(t)
+        return await asyncio.gather(*[lim(t) for t in chunks])
+    return asyncio.run(run())
+
+
+def _trim(x, sr, pad=0.03, thr=220):
+    import numpy as np
+    idx = np.where(np.abs(x) > thr)[0]
+    if len(idx) == 0: return x
+    a = max(0, idx[0] - int(sr * pad)); b = min(len(x), idx[-1] + int(sr * pad)); return x[a:b]
+
+
+def _edge_wav(text, voice, wav):
+    """Natural delivery: chunk at sentences/commas, slightly slower rate, trimmed + joined with human-length pauses."""
+    import numpy as np
+    parts = _split(text); rate = RATE_EN if voice.startswith("en-") else RATE_OTHER
+    datas = _edge_bytes([t for t, _ in parts], voice, rate)
+    segs = []; tmpd = tempfile.mkdtemp(prefix="emblade_edge_")
+    try:
+        for i, ((_, pause), data) in enumerate(zip(parts, datas)):
+            mp3 = os.path.join(tmpd, "c%d.mp3" % i); w = os.path.join(tmpd, "c%d.wav" % i)
+            with open(mp3, "wb") as f: f.write(data)
+            _to_wav(mp3, w)
+            with wave.open(w, "rb") as r: x = np.frombuffer(r.readframes(r.getnframes()), dtype=np.int16).astype(np.float32)
+            x = _trim(x, TTS_RATE); n = int(TTS_RATE * 0.008)
+            if len(x) > 2 * n:
+                x[:n] *= np.linspace(0, 1, n); x[-n:] *= np.linspace(1, 0, n)
+            segs.append(x)
+            if pause > 0: segs.append(np.zeros(int(TTS_RATE * pause), dtype=np.float32))
+    finally:
+        shutil.rmtree(tmpd, ignore_errors=True)
+    y = np.clip(np.concatenate(segs), -32768, 32767).astype(np.int16)
+    with wave.open(wav, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(TTS_RATE); w.writeframes(y.tobytes())
 
 
 def _sapi_culture(text, culture, wav):
@@ -94,45 +184,84 @@ def installed_voices():
         return []
 
 
+def _gender(key):
+    for lab, k, _ in VOICES:
+        if k == key:
+            return "male" if re.search(r"\bmale\b|male\)", lab) and "female" not in lab else "female"
+    return "female"
+
+
+def pick_windows_voice(names, key):
+    """Best installed English voice: 'Natural'/'Online' (newest) first, then voices of the chosen gender, older robotic ones last."""
+    def score(n):
+        if re.search(r"natural", n, re.I): g = 0
+        elif re.search(r"online|neural|aria|jenny|guy|ava|andrew|emma|brian", n, re.I): g = 1
+        else: g = 2
+        male = bool(re.search(r"david|mark|george|james|richard|guy|ryan|andrew|brian|eric|christopher", n, re.I))
+        fem = bool(re.search(r"zira|hazel|susan|catherine|aria|jenny|ava|emma|sonia|michelle", n, re.I))
+        match = 0 if (male and _gender(key) == "male") or (fem and _gender(key) == "female") else 1
+        old = 1 if re.search(r"david|mark|george|james|richard", n, re.I) else 0
+        eng = 0 if re.search(r"english|en-|david|zira|mark|hazel|george|susan|james|richard|catherine|aria|jenny|guy|ava|andrew|emma|brian|sonia", n, re.I) else 1
+        return (eng, g, match, old)
+    c = sorted(names, key=score)
+    return c[0] if c and score(c[0])[0] == 0 else None
+
+
+def _reason_text(err):
+    msg = str(err)
+    if _is_net_error(msg): return "no internet connection, or the online voice service can't be reached"
+    return "the online voice service gave an error (%s)" % msg[:120]
+
+
 def synth(text, key):
-    """Return (wav_path, seconds, engine). Online neural voice first, then an installed Windows voice (works offline)."""
+    """Return (wav_path, seconds, engine). Online neural voice first (3 tries per chunk); only if that fails, an installed
+    Windows voice. The offline fallback is cached separately, so a later call with internet still gets the natural voice.
+    `info` says whether the fallback was used, and why."""
     text = clean(text)
+    info.update(fallback=False, voice="", reason="", note="")
     if not text:
         return None, 0.0, ""
-    out = os.path.join(cache_dir(), hashlib.sha1(("v1|%s|%s" % (key, text)).encode("utf-8")).hexdigest()[:20] + ".wav")
-    if os.path.isfile(out) and os.path.getsize(out) > 200:
-        return out, wav_seconds(out), "cache"
-    errs = []; engine = ""
+    h = lambda tag: os.path.join(cache_dir(), hashlib.sha1(("%s|%s|%s|%s" % (CACHE_VER, tag, key, text)).encode("utf-8")).hexdigest()[:20] + ".wav")
+    out_edge, out_win = h("edge"), h("win")
+    if key.startswith("edge:") and os.path.isfile(out_edge) and os.path.getsize(out_edge) > 200:
+        return out_edge, wav_seconds(out_edge), "cache"
+    errs = []; reason = ""
     if key.startswith("edge:"):
-        mp3 = out + ".mp3"
         try:
-            _edge(text, key[5:], mp3); _to_wav(mp3, out); engine = key
+            _edge_wav(text, key[5:], out_edge)
+            return out_edge, wav_seconds(out_edge), key
         except Exception as e:
-            errs.append("online voice: %s" % e)
-        finally:
-            try: os.remove(mp3)
+            reason = _reason_text(e); errs.append("online voice: %s" % e)
+            try: os.remove(out_edge)
             except Exception: pass
-    if not engine:
-        raw = out + ".sapi.wav"
-        try:
-            if key.startswith("win:"):
-                tts.synthesize(text, raw, voice=key[4:])
+    elif os.path.isfile(out_win) and os.path.getsize(out_win) > 200:
+        return out_win, wav_seconds(out_win), "windows-cache"
+    raw = out_win + ".sapi.wav"; used = ""
+    try:
+        if key.startswith("win:"):
+            used = key[4:]; tts.synthesize(text, raw, voice=used)
+        else:
+            cul = culture_of(key)
+            if cul.startswith("en"):
+                used = pick_windows_voice(installed_voices(), key) or ""
+                tts.synthesize(text, raw, voice=used or None)
             else:
-                cul = culture_of(key)
-                if cul.startswith("en"):
-                    names = installed_voices(); pick = next((n for n in names if re.search(r"english|david|zira|mark|hazel|george|susan|james|richard|catherine", n, re.I)), None)
-                    tts.synthesize(text, raw, voice=pick)
-                else:
-                    _sapi_culture(text, cul, raw)
-            _to_wav(raw, out); engine = "windows"
-        except Exception as e:
-            errs.append("Windows voice: %s" % e)
-        finally:
-            try: os.remove(raw)
-            except Exception: pass
-    if not engine:
+                _sapi_culture(text, cul, raw); used = "Windows %s voice" % cul
+        _to_wav(raw, out_win)
+    except Exception as e:
+        errs.append("Windows voice: %s" % e)
         raise RuntimeError("; ".join(errs))
-    return out, wav_seconds(out), engine
+    finally:
+        try: os.remove(raw)
+        except Exception: pass
+    if key.startswith("edge:"):
+        info.update(fallback=True, voice=used or "default Windows voice", reason=reason,
+                    note=NOTICE % (reason, used or "default Windows voice"))
+    return out_win, wav_seconds(out_win), "windows"
+
+
+NOTICE = ("Offline voice in use: the natural online voice couldn't be reached (%s). Narrating with the Windows voice \u201c%s\u201d instead. "
+          "Connect to the internet for the natural voice.")
 
 
 def scene_seconds(speech):
@@ -172,6 +301,8 @@ def export_video(items, out_path, progress=None, status=None):
         try:
             w, sec, _ = synth(text, key)
             wavs.append(w); durs.append(scene_seconds(sec))
+            if info["fallback"]:
+                warns.append("Scene %d: used the offline Windows voice \u201c%s\u201d because %s." % (i + 1, info["voice"], info["reason"]))
         except Exception as e:
             wavs.append(None); durs.append(SCENE_SECS); warns.append("Scene %d: couldn't make the voice (%s)" % (i + 1, str(e)[:160]))
     base = [im.convert("RGB").resize((OUT_W, OUT_H), Image.LANCZOS) for im, _, _ in items]
