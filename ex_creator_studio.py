@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 APP = "EX CREATOR STUDIO"
-APP_VERSION = "1.6.3"
+APP_VERSION = "1.6.4"
 COPYRIGHT = "\u00a92026 EX Inc./HYPERION DIGITAL \u00a92026"
 REPO = "Teobokki/ex-creator-studio"
 UPDATE_URL = "https://raw.githubusercontent.com/%s/main/latest.json" % REPO
@@ -943,6 +943,27 @@ class Studio(tk.Tk):
             messagebox.showerror(APP, "Couldn't start the installer:\n%s" % e, parent=self); return
         self.on_close()
 
+    def remote_record_start(self, out=None):
+        if self.screenrec is None: self._make_rec()
+        self.screenrec.remote_start(out)
+
+    def remote_record_stop(self):
+        sr = self.screenrec
+        if sr is None: return
+        if getattr(sr, "_remote_pending", False): sr.remote_stop = True; return
+        sr.remote_stop_now()
+
+    def _remote_launch_start(self, out):
+        try:
+            self.show_tab("rec"); self.iconify()
+        except Exception: pass
+        self.screenrec._remote_pending = True
+        def go():
+            self.screenrec._remote_pending = False
+            if getattr(self.screenrec, "remote_stop", False): self.screenrec.remote_stop = False; return
+            self.screenrec.remote_start(out)
+        self.after(300, go)
+
     def on_close(self):
         self.playing = False
         self.player.stop()
@@ -959,6 +980,12 @@ class Studio(tk.Tk):
             if not self.studio.close():
                 return
         shutil.rmtree(self.tmp, ignore_errors=True)
+        try:
+            import ecs_reclink
+            if getattr(self, "reclink", None) is not None: self.reclink.close()
+            st = ecs_reclink.read_status() or {}
+            ecs_reclink.write_status(False, None, st.get("file"))
+        except Exception: pass
         self.destroy()
 
 
@@ -982,8 +1009,27 @@ def _tts_selftest(out_dir):
 def main():
     if len(sys.argv) > 2 and sys.argv[1] == "--tts-selftest":
         _tts_selftest(sys.argv[2]); return
+    import ecs_reclink
+    rcmd = ecs_reclink.parse(sys.argv[1:])[0]
+    launch, out = ecs_reclink.handle_cli(sys.argv[1:])
+    if rcmd == "start" and launch and ecs_reclink.other_instance_alive():
+        # an older/other running instance that doesn't answer commands: never open a second window
+        return
+    if ecs_reclink.parse(sys.argv[1:])[0] is not None and not launch:
+        return  # forwarded to the running instance, or nothing to stop
     app = Studio()  # board starts empty: only an image the user uploads is ever shown
+    app.reclink = ecs_reclink.Link(app)
+    if app.reclink.srv is not None:
+        # fresh start (or a stale "recording" left by a crash): not recording
+        ecs_reclink.write_status(False, None, (ecs_reclink.read_status() or {}).get("file"))
+    if launch:
+        app._remote_launch_start(out)
     app.mainloop()
+    try:
+        app.reclink.close()
+        st = ecs_reclink.read_status() or {}
+        if st.get("recording"): ecs_reclink.write_status(False, None, st.get("file"))
+    except Exception: pass
 
 
 if __name__ == "__main__":

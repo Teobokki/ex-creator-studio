@@ -703,11 +703,12 @@ class ScreenRecPanel(tk.Frame):
         self.b_rec.configure(text="  Stop recording", image=self.I("stop", 16, (255, 255, 255))); self.b_pause.set_enabled(True)
         if self.fl_var.get(): self._floater()
         self.after(1800, self._check_alive)
+        self._status_started()
 
     def _check_alive(self):
         if self.eng.state == "rec" and not self.eng.alive():
             err = self.eng.log_tail(); self.eng.state = "idle"; self.eng.discard(); self.audio.end()
-            self._reset_ui(); self.app.deiconify()
+            self._reset_ui(); self.app.deiconify(); self._status_stopped(None)
             messagebox.showerror(NAME, "The recorder stopped unexpectedly:\n\n" + err[-500:], parent=self.app)
 
     def toggle_pause(self):
@@ -728,6 +729,7 @@ class ScreenRecPanel(tk.Frame):
         self.prog.pack(side="right", padx=10); self.prog["value"] = 0
         self.update_idletasks()
         folder = videos_dir() if self.dir_var.get() == "videos" else downloads_dir()
+        if getattr(self, "remote_out", None): folder = self.remote_out
         out = os.path.join(folder, "%s %s.mp4" % (NAME, time.strftime("%Y-%m-%d %H-%M-%S")))
         res = {}
         def work():
@@ -743,8 +745,8 @@ class ScreenRecPanel(tk.Frame):
             try: self.app.deiconify(); self.app.lift()
             except Exception: pass
             if "err" in res:
-                self.eng.discard(); messagebox.showerror(NAME, "Couldn't save the recording:\n\n" + res["err"], parent=self.app); return
-            p = res["path"]; dur, w, h = probe(p)
+                self.eng.discard(); self._status_stopped(None); messagebox.showerror(NAME, "Couldn't save the recording:\n\n" + res["err"], parent=self.app); return
+            p = res["path"]; self._status_stopped(p); dur, w, h = probe(p)
             self.recent.insert(0, {"path": p, "dur": dur, "w": w, "h": h, "q": self.q_var.get(), "when": time.strftime("%Y-%m-%d %H:%M")})
             self._save_cfg(); self.sel = 0; self.refresh_recent()
             self.st_lbl.configure(text="Saved %s  (%s, %d \u00d7 %d)" % (os.path.basename(p), fmt_t(dur), w, h), fg=self.ui.GREEN)
@@ -754,6 +756,47 @@ class ScreenRecPanel(tk.Frame):
         self.b_rec.set_enabled(True); self.b_rec.configure(text="  Start recording", image=self.I("rec", 16, (255, 255, 255)))
         self.b_pause.set_enabled(False); self.b_pause.configure(text="  Pause", image=self.I("pause")); self._close_floater()
         self.t_lbl.configure(text="00:00", fg=self.ui.TXT)
+
+    # ------------------------------------------------------------------ status file + remote control (1.6.4)
+    def _status_started(self):
+        try:
+            import ecs_reclink, datetime
+            self._status_t0 = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+            ecs_reclink.write_status(True, self._status_t0, None)
+        except Exception: pass
+
+    def _status_stopped(self, path):
+        try:
+            import ecs_reclink
+            if path is None:
+                st = ecs_reclink.read_status() or {}; path = st.get("file")
+            ecs_reclink.write_status(False, None, path)
+        except Exception: pass
+        self.remote_out = None; self.remote_stop = False
+
+    def remote_start(self, out=None):
+        """--record-start: record the full desktop with the recorder's usual settings, no countdown."""
+        if self.busy or self.is_active(): return
+        self.remote_out = out if out else None
+        if self.remote_out:
+            try: os.makedirs(self.remote_out, exist_ok=True)
+            except Exception: self.remote_out = None
+        if os.name != "nt": self._src = {"kind": "desktop", "rect": (0, 0, self.winfo_screenwidth(), self.winfo_screenheight())}
+        else: self._src = {"kind": "desktop"}
+        self._remote_go(time.time() + 4.0)
+
+    def _remote_go(self, deadline):
+        # system sound: wait briefly until the loopback capture is ready (or has failed), as the recorder uses it when it is on
+        if self.aud_var.get() and not self.audio.ok and not self.audio.err and time.time() < deadline:
+            self.after(150, lambda: self._remote_go(deadline)); return
+        self._go()
+        if getattr(self, "remote_stop", False):
+            self.remote_stop = False; self.after(300, self.remote_stop_now)
+
+    def remote_stop_now(self):
+        if self.cd_win is not None: self._cd_cancel(); self._status_stopped(None); return
+        if self.busy: self.after(300, self.remote_stop_now); return
+        if self.eng.state in ("rec", "paused"): self.stop()
 
     # ------------------------------------------------------------------ floating controls
     def _floater(self):
@@ -912,4 +955,5 @@ class ScreenRecPanel(tk.Frame):
             self.stop()
             while self.busy: self.update(); time.sleep(0.05)
         self.audio.stop(); self.hk.close(); self._save_cfg()
+        self._status_stopped(None)
         return True

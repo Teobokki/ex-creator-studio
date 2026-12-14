@@ -18,6 +18,16 @@ The **REX BOARD** shows one character or piece of art. It is the screen the app 
 - **Download.** Renders the lip-sync animation and the voice into an H.264/AAC MP4. It saves to `Downloads\EX CREATOR STUDIO <date time>.mp4`.
 - **Check for updates.** Reads `latest.json` from this repo and installs newer versions.
 
+## New in 1.6.4
+
+Remote control of **EX SCREEN RECORDER 2026** for the HYPERION DIGITAL EX in-game overlay:
+
+- `"EX CREATOR STUDIO.exe" --record-start [--out <folder>]` starts recording the full desktop (with system sound, as the recorder does). If EX CREATOR STUDIO isn't running, it opens minimised on the recorder and starts. If it is already running, the command goes to that instance and no second window opens. `--out` saves the MP4 in that folder instead of Videos/Downloads.
+- `"EX CREATOR STUDIO.exe" --record-stop` stops and saves, the same way (forwarded if the app is already running).
+- Status file `%LOCALAPPDATA%\EX CREATOR STUDIO\recorder_status.json`: `{"recording": bool, "started_at": "<ISO-8601 UTC>" or null, "file": "<path>" or null, "version": "1.6.4"}`. It is updated when recording starts and stops, also from the recorder's own button and hotkeys, and set to `recording: false` when the app exits. After a stop, `file` is the saved MP4.
+
+Nothing else changed.
+
 ## New in 1.6.0
 
 ### Emblade Starheart Studio™: a scene-based image board (no lip sync)
