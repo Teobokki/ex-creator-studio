@@ -1,11 +1,11 @@
 {
-  "version": "1.6.3",
-  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.3/EX.CREATOR.STUDIO.Setup.1.6.3.exe",
-  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.3/EX.CREATOR.STUDIO.Setup.1.6.3.exe",
-  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.3/EX.CREATOR.STUDIO.Portable.1.6.3.exe",
-  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.3",
-  "sha256": "2f9d473bcbfd6b5d29bec614724c6e13a8b9dcfd60db0de1578a1a06a98619b2",
-  "portable_sha256": "0beafcc9929cba939ef99b2c3271c0cb4bed81f6ed1d4232b68c6eea5d9aa3d5",
-  "released": "2026-12-13",
-  "notes": "Emblade Starheart Studio™: narration sounds more human. New natural default voice (English (US) Ava) plus Andrew, Emma and Brian, a slower pace with natural pauses, retries for the online voice, and a clear notice when it falls back to an offline Windows voice. All existing voices are kept."
+  "version": "1.6.4",
+  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.4/EX.CREATOR.STUDIO.Setup.1.6.4.exe",
+  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.4/EX.CREATOR.STUDIO.Setup.1.6.4.exe",
+  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.4/EX.CREATOR.STUDIO.Portable.1.6.4.exe",
+  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.4",
+  "sha256": "fad4591cc0ebbd62daf3a637d51346d38530d8782958fe280ab9ed7b1c47264b",
+  "portable_sha256": "d980771ca2ebb579266642d6469f6fdb00666b60b3aa32b85b3230a2b4eda922",
+  "released": "2026-12-14",
+  "notes": "Remote control of EX SCREEN RECORDER 2026: --record-start [--out <folder>] and --record-stop start, stop and save desktop recordings (forwarded to a running instance), plus the status file recorder_status.json. Nothing else changed."
 }
