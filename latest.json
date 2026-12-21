@@ -1,11 +1,11 @@
 {
-  "version": "1.6.4",
-  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.4/EX.CREATOR.STUDIO.Setup.1.6.4.exe",
-  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.4/EX.CREATOR.STUDIO.Setup.1.6.4.exe",
-  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.4/EX.CREATOR.STUDIO.Portable.1.6.4.exe",
-  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.4",
-  "sha256": "fad4591cc0ebbd62daf3a637d51346d38530d8782958fe280ab9ed7b1c47264b",
-  "portable_sha256": "d980771ca2ebb579266642d6469f6fdb00666b60b3aa32b85b3230a2b4eda922",
-  "released": "2026-12-14",
-  "notes": "Remote control of EX SCREEN RECORDER 2026: --record-start [--out <folder>] and --record-stop start, stop and save desktop recordings (forwarded to a running instance), plus the status file recorder_status.json. Nothing else changed."
+  "version": "1.6.5",
+  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.5/EX.CREATOR.STUDIO.Setup.1.6.5.exe",
+  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.5/EX.CREATOR.STUDIO.Setup.1.6.5.exe",
+  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.5/EX.CREATOR.STUDIO.Portable.1.6.5.exe",
+  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.5",
+  "sha256": "00e56ec28aaeb0c728c543b689c1e8b4db1669cd0eac396ffe2be730923b9a4c",
+  "portable_sha256": "9df3e5c8d5d4836a301edb1bb89f4d6a133eb5981d578927781f65c22732527c",
+  "released": "2026-12-21",
+  "notes": "New tab AGE OF CHICS™ beside Emblade Starheart Studio™: the same scene board (scenes, Add image, ARCHIVE, auto collage, narration voices, DOWNLOAD VIDEO MP4) with its own separate scenes and .ageofchics projects. Nothing else changed."
 }
