@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 APP = "EX CREATOR STUDIO"
-APP_VERSION = "1.6.4"
+APP_VERSION = "1.6.5"
 COPYRIGHT = "\u00a92026 EX Inc./HYPERION DIGITAL \u00a92026"
 REPO = "Teobokki/ex-creator-studio"
 UPDATE_URL = "https://raw.githubusercontent.com/%s/main/latest.json" % REPO
@@ -210,7 +210,7 @@ class Studio(tk.Tk):
             font=(FONT, 9, "bold")).pack(side="right", padx=12)
         nav = tk.Frame(self, bg=PANEL); nav.pack(fill="x", padx=(12, 0))  # own row: six tabs no longer fit beside the title
         self.tabs = {}
-        for key, label in (("home", "\u2302  REX BOARD"), ("studio", "\u25c9  EX STUDIO"), ("art", "\u270e  EX ART"), ("anim", "\u25b6  REX ANIMATE"), ("rec", "\u25cf  EX SCREEN RECORDER 2026"), ("emblade", "\u2726  Emblade Starheart Studio\u2122")):
+        for key, label in (("home", "\u2302  REX BOARD"), ("studio", "\u25c9  EX STUDIO"), ("art", "\u270e  EX ART"), ("anim", "\u25b6  REX ANIMATE"), ("rec", "\u25cf  EX SCREEN RECORDER 2026"), ("emblade", "\u2726  Emblade Starheart Studio\u2122"), ("chics", "\u2726  AGE OF CHICS\u2122")):
             f = tk.Frame(nav, bg=PANEL); f.pack(side="left", padx=2, fill="y")
             l = tk.Label(f, text=label, bg=PANEL, fg=MUT, font=(FONT, 10, "bold"), padx=7, pady=8, cursor="hand2")
             l.pack(side="top", fill="y", expand=True)
@@ -225,6 +225,7 @@ class Studio(tk.Tk):
         self.anim = None
         self.screenrec = None
         self.emblade = None
+        self.chics = None
         self.last_rec = "rec"
         self.tab = None
         self.show_tab("home")
@@ -281,7 +282,7 @@ class Studio(tk.Tk):
         self.cv.bind("<Button-4>", lambda e: self._wheel(e, 120))
         self.cv.bind("<Button-5>", lambda e: self._wheel(e, -120))
         self.bind("<Delete>", lambda e: self.tab == "home" and self.focus_get() is not self.text and self.remove_shot())
-        self.bind("<Escape>", lambda e: self.set_mouth_mode(False) if self.tab == "home" else (self.studio.escape() if self.tab == "studio" else (self.emblade.escape() if self.tab == "emblade" else None)))
+        self.bind("<Escape>", lambda e: self.set_mouth_mode(False) if self.tab == "home" else (self.studio.escape() if self.tab == "studio" else (self.emblade.escape() if self.tab == "emblade" else (self.chics.escape() if self.tab == "chics" else None))))
         self.bind_all("<KeyPress>", self._key_any, add="+")
         self.bind_all("<KeyRelease>", self._key_up_any, add="+")
         self._update_chip()
@@ -316,6 +317,10 @@ class Studio(tk.Tk):
         import ecs_emblade
         self.emblade = ecs_emblade.EmbladePanel(self.body, self, sys.modules[__name__])
 
+    def _make_chics(self):
+        import ecs_emblade
+        self.chics = ecs_emblade.AgeOfChicsPanel(self.body, self, sys.modules[__name__])
+
     def route_rec_hotkey(self):
         """Ctrl+Shift+R is shared by the two recorders: the one that is recording, else the one used last."""
         sr, stu = self.screenrec, self.studio
@@ -339,6 +344,8 @@ class Studio(tk.Tk):
             self._make_rec()
         if key == "emblade" and self.emblade is None:
             self._make_emblade()
+        if key == "chics" and self.chics is None:
+            self._make_chics()
         if key in ("rec", "studio"):
             self.last_rec = key
         if self.tab == "home":
@@ -353,10 +360,14 @@ class Studio(tk.Tk):
             self.screenrec.leave(); self.screenrec.pack_forget()
         elif self.tab == "emblade":
             self.emblade.leave(); self.emblade.pack_forget()
-        {"home": self.home, "studio": self.studio, "art": self.art, "anim": self.anim, "rec": self.screenrec, "emblade": self.emblade}[key].pack(fill="both", expand=True)
+        elif self.tab == "chics":
+            self.chics.leave(); self.chics.pack_forget()
+        {"home": self.home, "studio": self.studio, "art": self.art, "anim": self.anim, "rec": self.screenrec, "emblade": self.emblade, "chics": self.chics}[key].pack(fill="both", expand=True)
         self.tab = key
         if key == "emblade":
             self.emblade.enter()
+        if key == "chics":
+            self.chics.enter()
         for k, (l, u) in self.tabs.items():
             l.configure(fg=TXT if k == key else MUT); u.configure(bg=RED if k == key else PANEL)
 

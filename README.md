@@ -18,6 +18,10 @@ The **REX BOARD** shows one character or piece of art. It is the screen the app 
 - **Download.** Renders the lip-sync animation and the voice into an H.264/AAC MP4. It saves to `Downloads\EX CREATOR STUDIO <date time>.mp4`.
 - **Check for updates.** Reads `latest.json` from this repo and installs newer versions.
 
+## New in 1.6.5
+
+New tab **AGE OF CHICS™**, right next to **Emblade Starheart Studio™**. It is the same scene-based image board: PDF-style scenes (ADD SCENE, Copy, Delete, move up/down), Add image from your Downloads folder (plus drag-and-drop and Ctrl+V), FREE / AUTO COLLAGE / ARCHIVE layouts with the image-count picker, per-scene narration with the same voices, PNG / All scenes (PNG + PDF) export, Save/Open project and DOWNLOAD VIDEO (MP4). It has its own separate scenes and ARCHIVE, and saves its projects as `.ageofchics` files (Emblade Starheart Studio™ keeps `.emblade`). The header shows the text **AGE OF CHICS™**. It starts empty; no images are pre-added. Nothing else changed.
+
 ## New in 1.6.4
 
 Remote control of **EX SCREEN RECORDER 2026** for the HYPERION DIGITAL EX in-game overlay:

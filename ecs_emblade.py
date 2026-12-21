@@ -40,6 +40,11 @@ def grid_cells(n):
 
 
 class EmbladePanel(tk.Frame):
+    TAB = "emblade"                 # tab key in the main window; subclasses (AGE OF CHICS™) use their own
+    NAME = BOARD_NAME               # shown in headers, export file names and project dialogs
+    EXT = PROJ_EXT                  # project file extension (each board has its own, so projects never mix)
+    LOGO = "emblade_logo.png"       # header wordmark; None = plain text header with NAME
+
     def __init__(self, master, app, ui):
         super().__init__(master, bg=ui.BG)
         self.app, self.ui = app, ui
@@ -53,7 +58,7 @@ class EmbladePanel(tk.Frame):
         self.after(400, self._init_pen)
         threading.Thread(target=self._load_voices, daemon=True).start()
         self.after(200, self._drop_poll)
-        app.bind("<Delete>", lambda e: self.app.tab == "emblade" and self.app.focus_get() is not self.txt and self.delete_sel(), add="+")
+        app.bind("<Delete>", lambda e: self.app.tab == self.TAB and self.app.focus_get() is not self.txt and self.delete_sel(), add="+")
         app.bind("<Control-v>", self._ctrl_v, add="+")
         app.bind("<Control-V>", self._ctrl_v, add="+")
         app.bind_all("<MouseWheel>", self._wheel_any, add="+")
@@ -62,13 +67,16 @@ class EmbladePanel(tk.Frame):
     def _build(self):
         u = self.ui; Btn = u.Btn; F = u.FONT
         head = tk.Frame(self, bg=u.BG); head.pack(fill="x", padx=16, pady=(8, 0))
-        try:   # the user's wordmark (kept in its own aspect ratio) + "Studio\u2122" so the full name still reads
-            lg = Image.open(u.res_path("assets", "emblade_logo.png")).convert("RGBA"); h = 36
-            self._logo = ImageTk.PhotoImage(lg.resize((int(round(lg.width * h / float(lg.height))), h), Image.LANCZOS))
-            tk.Label(head, image=self._logo, bg=u.BG).pack(side="left")
-            tk.Label(head, text="Studio\u2122", bg=u.BG, fg=u.TXT, font=(F, 20, "bold")).pack(side="left", padx=(10, 0), pady=(2, 0))
-        except Exception:
-            tk.Label(head, text=BOARD_NAME, bg=u.BG, fg=u.TXT, font=(F, 13, "bold"), anchor="w").pack(side="left")
+        if not self.LOGO:
+            tk.Label(head, text=self.NAME, bg=u.BG, fg=u.TXT, font=(F, 20, "bold"), anchor="w").pack(side="left")
+        else:
+          try:   # the user's wordmark (kept in its own aspect ratio) + "Studio\u2122" so the full name still reads
+              lg = Image.open(u.res_path("assets", self.LOGO)).convert("RGBA"); h = 36
+              self._logo = ImageTk.PhotoImage(lg.resize((int(round(lg.width * h / float(lg.height))), h), Image.LANCZOS))
+              tk.Label(head, image=self._logo, bg=u.BG).pack(side="left")
+              tk.Label(head, text="Studio\u2122", bg=u.BG, fg=u.TXT, font=(F, 20, "bold")).pack(side="left", padx=(10, 0), pady=(2, 0))
+          except Exception:
+            tk.Label(head, text=self.NAME, bg=u.BG, fg=u.TXT, font=(F, 13, "bold"), anchor="w").pack(side="left")
         bar = tk.Frame(self, bg=u.BG); bar.pack(fill="x", padx=16, pady=(6, 4))
         Btn(bar, "\u2b06  Add image", self.add_images, fill=u.RED, fg="white", hover=u.RED2).pack(side="left")
         Btn(bar, "+  ADD SCENE", self.add_scene, fill=u.CARD2).pack(side="left", padx=(8, 0))
@@ -145,7 +153,7 @@ class EmbladePanel(tk.Frame):
         self.lbl_dur.configure(text=("about %.0f s of speech" % max(1.0, len(t.split()) / 2.6)) if t else "no narration: this scene lasts %d s in the video" % media.SCENE_SECS)
 
     def _ctrl_v(self, e):
-        if self.app.tab == "emblade" and self.app.focus_get() is not self.txt:
+        if self.app.tab == self.TAB and self.app.focus_get() is not self.txt:
             self.paste()
 
     def _text_changed(self, e=None):
@@ -214,7 +222,7 @@ class EmbladePanel(tk.Frame):
         if not items:
             messagebox.showinfo(self.ui.APP, "Add images (and narration) to your scenes first.", parent=self.app); return
         out = filedialog.asksaveasfilename(parent=self.app, title="Save video", initialdir=self.ui.downloads_dir(), defaultextension=".mp4",
-                                           initialfile="%s %s.mp4" % (BOARD_NAME, self._stamp()), filetypes=[("MP4 video", "*.mp4")])
+                                           initialfile="%s %s.mp4" % (self.NAME, self._stamp()), filetypes=[("MP4 video", "*.mp4")])
         if not out: return
         self.stop_voice(); self.busy = True; self.b_vid.set_enabled(False)
         self.prog.configure(value=0); self.prog.pack(side="right")
@@ -580,7 +588,7 @@ class EmbladePanel(tk.Frame):
         self._tiles.clear(); self._thumbs.clear(); self.sel = None; self.changed()
 
     def _wheel_any(self, e):
-        if self.app.tab != "emblade": return
+        if self.app.tab != self.TAB: return
         w = self.app.winfo_containing(e.x_root, e.y_root)
         if w is self.sc or w is self.ac:
             w.yview_scroll(-1 if e.delta > 0 else 1, "units")
@@ -683,7 +691,7 @@ class EmbladePanel(tk.Frame):
         sc = self.scene
         if not self._count_images(sc):
             messagebox.showinfo(self.ui.APP, "Add some images to this scene first.", parent=self.app); return
-        out = os.path.join(self.ui.downloads_dir(), "%s %s%s.png" % (BOARD_NAME, self._stamp(), " scene %d" % (self.cur + 1) if len(self.scenes) > 1 else ""))
+        out = os.path.join(self.ui.downloads_dir(), "%s %s%s.png" % (self.NAME, self._stamp(), " scene %d" % (self.cur + 1) if len(self.scenes) > 1 else ""))
         try:
             self.render(sc, BW, BH, final=True).save(out, "PNG")
         except Exception as ex:
@@ -694,12 +702,12 @@ class EmbladePanel(tk.Frame):
         full = [(i, s) for i, s in enumerate(self.scenes) if self._count_images(s)]
         if not full:
             messagebox.showinfo(self.ui.APP, "Add some images first.", parent=self.app); return
-        folder = os.path.join(self.ui.downloads_dir(), "%s %s" % (BOARD_NAME, self._stamp()))
+        folder = os.path.join(self.ui.downloads_dir(), "%s %s" % (self.NAME, self._stamp()))
         try:
             os.makedirs(folder, exist_ok=True); pages = []
             for i, s in full:
                 im = self.render(s, BW, BH, final=True); im.save(os.path.join(folder, "Scene %d.png" % (i + 1)), "PNG"); pages.append(im)
-            pdf = os.path.join(folder, "%s.pdf" % BOARD_NAME)
+            pdf = os.path.join(folder, "%s.pdf" % self.NAME)
             pages[0].save(pdf, "PDF", save_all=True, append_images=pages[1:], resolution=100.0)
         except Exception as ex:
             self.say("Export failed: %s" % ex, self.ui.RED2); messagebox.showerror(self.ui.APP, "Couldn't save the scenes:\n%s" % ex, parent=self.app); return
@@ -717,8 +725,8 @@ class EmbladePanel(tk.Frame):
     def save_project(self):
         if not self.archive:
             messagebox.showinfo(self.ui.APP, "Add some images first.", parent=self.app); return
-        p = filedialog.asksaveasfilename(parent=self.app, title="Save project", initialdir=self.ui.downloads_dir(), defaultextension=PROJ_EXT,
-                                         initialfile="Emblade Starheart Studio", filetypes=[("Emblade Starheart Studio\u2122 project", "*" + PROJ_EXT)])
+        p = filedialog.asksaveasfilename(parent=self.app, title="Save project", initialdir=self.ui.downloads_dir(), defaultextension=self.EXT,
+                                         initialfile=self.NAME.replace("\u2122", "").strip(), filetypes=[("%s project" % self.NAME, "*" + self.EXT)])
         if not p: return
         try:
             with zipfile.ZipFile(p, "w", zipfile.ZIP_STORED) as z:
@@ -731,7 +739,7 @@ class EmbladePanel(tk.Frame):
         self.say("Project saved: " + p, self.ui.GREEN)
 
     def open_project(self, path=None):
-        p = path or filedialog.askopenfilename(parent=self.app, title="Open project", initialdir=self.ui.downloads_dir(), filetypes=[("Emblade Starheart Studio\u2122 project", "*" + PROJ_EXT)])
+        p = path or filedialog.askopenfilename(parent=self.app, title="Open project", initialdir=self.ui.downloads_dir(), filetypes=[("%s project" % self.NAME, "*" + self.EXT)])
         if not p: return
         try:
             with zipfile.ZipFile(p) as z:
@@ -757,3 +765,11 @@ class EmbladePanel(tk.Frame):
 
     def close(self):
         self.stop_voice(); return True
+
+
+class AgeOfChicsPanel(EmbladePanel):
+    """AGE OF CHICS™ - the same scene board as Emblade Starheart Studio™, with its own separate scenes, ARCHIVE and projects."""
+    TAB = "chics"
+    NAME = "AGE OF CHICS™"
+    EXT = ".ageofchics"
+    LOGO = None
