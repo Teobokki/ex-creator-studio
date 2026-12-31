@@ -4,12 +4,12 @@ VSVersionInfo(
     StringFileInfo([StringTable('040904B0', [
       StringStruct('CompanyName', 'EX Inc./HYPERION DIGITAL'),
       StringStruct('FileDescription', 'EX CREATOR STUDIO'),
-      StringStruct('FileVersion', '1.6.5'),
+      StringStruct('FileVersion', '1.6.6'),
       StringStruct('InternalName', 'EX CREATOR STUDIO'),
       StringStruct('LegalCopyright', '\u00a92026 EX Inc./HYPERION DIGITAL \u00a92026'),
       StringStruct('OriginalFilename', 'EX CREATOR STUDIO.exe'),
       StringStruct('ProductName', 'EX CREATOR STUDIO'),
-      StringStruct('ProductVersion', '1.6.5')])]),
+      StringStruct('ProductVersion', '1.6.6')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
   ]
 )

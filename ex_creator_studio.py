@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 APP = "EX CREATOR STUDIO"
-APP_VERSION = "1.6.5"
+APP_VERSION = "1.6.6"
 COPYRIGHT = "\u00a92026 EX Inc./HYPERION DIGITAL \u00a92026"
 REPO = "Teobokki/ex-creator-studio"
 UPDATE_URL = "https://raw.githubusercontent.com/%s/main/latest.json" % REPO
@@ -259,7 +259,7 @@ class Studio(tk.Tk):
         row = tk.Frame(bottom, bg=PANEL); row.pack(fill="x", padx=12, pady=10)
         tk.Label(row, text="Voice", bg=PANEL, fg=MUT, font=(FONT, 9)).pack(side="left")
         self.voice = tk.StringVar(value="Loading voices\u2026")
-        self.cb = ttk.Combobox(row, textvariable=self.voice, state="readonly", width=34, font=(FONT, 9))
+        self.cb = ttk.Combobox(row, textvariable=self.voice, state="readonly", width=42, font=(FONT, 9))
         self.cb.pack(side="left", padx=(6, 16))
         tk.Label(row, text="Speed", bg=PANEL, fg=MUT, font=(FONT, 9)).pack(side="left")
         self.rate = tk.DoubleVar(value=0)
@@ -388,21 +388,22 @@ class Studio(tk.Tk):
 
     # ------------------------------------------------------------------ voices
     def _load_voices(self):
-        v = tts.list_voices()
-        self.after(0, lambda: self._set_voices(v))
+        # 1.6.6: natural neural voices first (Ava is the default), then the installed offline Windows voices
+        import ecs_emblade_media as media
+        self.after(0, lambda: self._set_voices(media.board_voice_labels()))
+        w = tts.list_voices()
+        self.after(0, lambda: self._set_voices(media.board_voice_labels(w)))
 
     def _set_voices(self, v):
-        self.voices = v
-        if v:
-            self.cb.configure(values=v); self.voice.set(v[0])
-        else:
-            self.cb.configure(values=["Default voice"]); self.voice.set("Default voice")
+        cur = self.voice.get()
+        self.voices = list(v)
+        self.cb.configure(values=self.voices)
+        self.voice.set(cur if cur in self.voices else self.voices[0])
         if self.studio is not None:
-            self.studio.set_voices(v)
+            self.studio.set_voices(self.voices)
 
     def _voice_name(self):
-        v = self.voice.get()
-        return v if v in self.voices else None
+        return self.voice.get()
 
     # ------------------------------------------------------------------ board
     def _schedule_fit(self):
@@ -793,7 +794,7 @@ class Studio(tk.Tk):
         if not text:
             messagebox.showinfo(APP, "Type what your character should say in the box under the board.", parent=self)
             return
-        key = (text, self.voice.get(), int(round(self.rate.get() * 2)))
+        key = (text, self.voice.get(), round(self.rate.get() * 2) / 2.0)
         if self.wav and self.wav_key == key and os.path.exists(self.wav):
             done(); return
         self._busy(True, "Generating voice\u2026")
@@ -801,12 +802,16 @@ class Studio(tk.Tk):
 
         def work():
             try:
-                tts.synthesize(text, path, self._voice_name(), key[2])
+                import ecs_emblade_media as media
+                res = media.board_synth(text, key[1], path, key[2])
                 s, sr = core.load_wav(path)
                 tr = core.lipsync_track(s, sr, core.FPS)
                 def ok():
                     self.wav, self.wav_key, self.track = path, key, tr
+                    self.voice_note = res["note"] if res["fallback"] else ""
                     self._busy(False); done()
+                    if self.voice_note:
+                        self.set_status(self.voice_note, AMBER)
                 self.after(0, ok)
             except Exception as e:
                 msg = str(e)
@@ -833,7 +838,10 @@ class Studio(tk.Tk):
         self.t0 = time.perf_counter()
         self._draw_marker()
         lip = self.mouth is not None and self.disp is not None
-        self.set_status("Speaking\u2026" + (" (lip sync)" if lip else " (art \u2014 no lip sync)"), GREEN)
+        if getattr(self, "voice_note", ""):
+            self.set_status("Speaking\u2026 " + self.voice_note, AMBER)
+        else:
+            self.set_status("Speaking\u2026" + (" (lip sync)" if lip else " (art \u2014 no lip sync)"), GREEN)
         self._tick()
 
     def _tick(self):

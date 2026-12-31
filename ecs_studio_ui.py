@@ -124,7 +124,7 @@ class StudioPanel(tk.Frame):
         row = tk.Frame(left, bg=P); row.pack(fill="x", padx=12, pady=8)
         tk.Label(row, text="Voice", bg=P, fg=ui.MUT, font=(F, 9)).pack(side="left")
         self.voice = tk.StringVar(value="Loading voices\u2026")
-        self.cb = ttk.Combobox(row, textvariable=self.voice, state="readonly", width=26, font=(F, 9)); self.cb.pack(side="left", padx=(6, 12))
+        self.cb = ttk.Combobox(row, textvariable=self.voice, state="readonly", width=40, font=(F, 9)); self.cb.pack(side="left", padx=(6, 12))
         tk.Label(row, text="Speed", bg=P, fg=ui.MUT, font=(F, 9)).pack(side="left")
         self.rate = tk.DoubleVar(value=0)
         ttk.Scale(row, from_=-5, to=5, variable=self.rate, length=110).pack(side="left", padx=6)
@@ -163,13 +163,13 @@ class StudioPanel(tk.Frame):
         self.status.configure(text=t, fg=color or self.ui.MUT)
 
     def set_voices(self, v):
-        self.voices = v or []
-        vals = v if v else ["Default voice"]
-        self.cb.configure(values=vals); self.voice.set(vals[0])
+        cur = self.voice.get()
+        self.voices = list(v or [])
+        vals = self.voices if self.voices else ["Default voice"]
+        self.cb.configure(values=vals); self.voice.set(cur if cur in vals else vals[0])
 
     def _voice_name(self):
-        v = self.voice.get()
-        return v if v in getattr(self, "voices", []) else None
+        return self.voice.get()
 
     def _load_mics(self):
         m = st.list_mics()
@@ -638,13 +638,15 @@ class StudioPanel(tk.Frame):
         if not text:
             messagebox.showinfo(self.ui.APP, "Type what your character should say in the box under the screen.", parent=self.app)
             return
-        rate = int(round(self.rate.get() * 2)); voice = self.voice.get()
+        rate = round(self.rate.get() * 2) / 2.0; voice = self.voice.get()
         path = os.path.join(self.tmp, "line_%d.wav" % int(time.time() * 1000))
         self._busy(True, "Generating voice\u2026")
         def work():
             try:
-                tts.synthesize(text, path, self._voice_name(), rate)
+                import ecs_emblade_media as media
+                res = media.board_synth(text, voice, path, rate)
                 ln = st.Line(0.0, text, path, voice, rate)
+                ln.voice_note = res["note"] if res["fallback"] else ""
                 self.after(0, lambda: (self._busy(False), done(ln)))
             except Exception as e:
                 msg = str(e)
@@ -661,7 +663,9 @@ class StudioPanel(tk.Frame):
             self.speak_line = ln
             self.player.play(ln.wav)
             self._speak_t0 = time.perf_counter()
-            if self.sq is None:
+            if getattr(ln, "voice_note", ""):
+                self.set_status("Speaking\u2026 " + ln.voice_note, self.ui.AMBER)
+            elif self.sq is None:
                 self.set_status("Speaking\u2026 (choose a character image to see lip sync)", self.ui.MUT)
             self._speak_tick()
         self._synth(done)
@@ -687,7 +691,10 @@ class StudioPanel(tk.Frame):
             self.lines.append(ln); self.lines.sort(key=lambda l: l.t)
             self._refresh_lines()
             self.text.delete("1.0", "end")
-            self.set_status("Line added at %s (%.1fs). Add more, press \u25b6 Play to preview, or \u2b07 Download." % (fmt_t(at), ln.dur), self.ui.GREEN)
+            if getattr(ln, "voice_note", ""):
+                self.set_status("Line added at %s (%.1fs). Add more, press \u25b6 Play to preview, or \u2b07 Download." % (fmt_t(at), ln.dur) + ' ' + ln.voice_note, self.ui.AMBER)
+            else:
+                self.set_status("Line added at %s (%.1fs). Add more, press \u25b6 Play to preview, or \u2b07 Download." % (fmt_t(at), ln.dur), self.ui.GREEN)
         self._synth(done)
 
     def _refresh_lines(self):

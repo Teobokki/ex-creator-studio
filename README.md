@@ -13,10 +13,21 @@ The **REX BOARD** shows one character or piece of art. It is the screen the app 
 - **Auto character detection.** A face landmark model (OpenCV YuNet) finds the two mouth corners on photos, 3D renders and painted faces. Anime/cartoon faces use an anime face detector plus a mouth search, and drawn faces (stickmen, emoji, simple cartoons) are found from their eyes and mouth line. If no face is found, the image is shown as art with no lip sync.
 - **Move the mouth spot.** Hover the picture to see the small red mouth spot. Drag it to move it and drag its corner to resize it to the lips. The spot is remembered for that picture, on the board and in EX STUDIO. **Auto-detect** goes back to automatic.
 - **Set mouth.** Click the mouth, or drag a box around it, so any character can talk. Right-click marks the image as art, and Esc finishes.
-- **Speak.** Offline SAPI5 text-to-speech uses your installed Windows voices, with a speed setting. The voice plays while the mouth moves in sync.
+- **Speak.** Natural Microsoft neural voices (Ava by default) speak the text, with a speed setting; the installed Windows voices are kept as the offline fallback. The voice plays while the mouth moves in sync.
 - **Bin.** Clears the board: image, text, and the generated audio and video.
 - **Download.** Renders the lip-sync animation and the voice into an H.264/AAC MP4. It saves to `Downloads\EX CREATOR STUDIO <date time>.mp4`.
 - **Check for updates.** Reads `latest.json` from this repo and installs newer versions.
+
+## New in 1.6.6
+
+Natural voices everywhere. The **REX BOARD** and **EX STUDIO** lip-sync voices now use the same Microsoft neural voices as Emblade Starheart Studio™ instead of the robotic offline Windows voices.
+
+- The Voice picker lists the natural voices first: English (US) Ava (natural, default), Andrew (natural), Emma (natural), Brian (natural), then Aria, Guy, Jenny, English (UK) Sonia and Ryan, Korean SunHi, Japanese Nanami and Japanese Keita (male), then your installed offline Windows voices.
+- Natural pacing: sentences and clauses are spoken separately and joined with short human pauses, at a calm pace. The Speed slider still works; at 0 the voice keeps its natural pace, and it never goes faster than +12 %.
+- Lip sync and MP4 download (REX BOARD, and EX STUDIO recordings with speech lines) use the new natural audio.
+- Needs internet. If the natural voice can't be reached, the installed Windows voice is used and a notice says so. Picking a "Windows voice (offline)" entry uses that Windows voice directly.
+- Emblade Starheart Studio™ and AGE OF CHICS™ narration is unchanged (already natural).
+- Delivered as a delta update: only the changed files are replaced in the installed app.
 
 ## New in 1.6.5
 

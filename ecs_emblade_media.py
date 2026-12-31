@@ -131,10 +131,21 @@ def _trim(x, sr, pad=0.03, thr=220):
     a = max(0, idx[0] - int(sr * pad)); b = min(len(x), idx[-1] + int(sr * pad)); return x[a:b]
 
 
-def _edge_wav(text, voice, wav):
+def speed_pct(base, speed):
+    """1.6.6: Speed slider of REX BOARD / EX STUDIO (-5 .. +5, 0 = the natural pace) -> edge-tts rate string.
+    Each step is 4 %, and the result never goes above +12 % so the voice never sounds rushed."""
+    try: speed = float(speed or 0)
+    except Exception: speed = 0.0
+    pct = int(round(int(base.rstrip("%")) + speed * 4))
+    pct = max(-45, min(12, pct))
+    return "%+d%%" % pct
+
+
+def _edge_wav(text, voice, wav, speed=0):
     """Natural delivery: chunk at sentences/commas, slightly slower rate, trimmed + joined with human-length pauses."""
     import numpy as np
     parts = _split(text); rate = RATE_EN if voice.startswith("en-") else RATE_OTHER
+    if speed: rate = speed_pct(rate, speed)
     datas = _edge_bytes([t for t, _ in parts], voice, rate)
     segs = []; tmpd = tempfile.mkdtemp(prefix="emblade_edge_")
     try:
@@ -213,7 +224,7 @@ def _reason_text(err):
     return "the online voice service gave an error (%s)" % msg[:120]
 
 
-def synth(text, key):
+def synth(text, key, speed=0):
     """Return (wav_path, seconds, engine). Online neural voice first (3 tries per chunk); only if that fails, an installed
     Windows voice. The offline fallback is cached separately, so a later call with internet still gets the natural voice.
     `info` says whether the fallback was used, and why."""
@@ -221,14 +232,15 @@ def synth(text, key):
     info.update(fallback=False, voice="", reason="", note="")
     if not text:
         return None, 0.0, ""
-    h = lambda tag: os.path.join(cache_dir(), hashlib.sha1(("%s|%s|%s|%s" % (CACHE_VER, tag, key, text)).encode("utf-8")).hexdigest()[:20] + ".wav")
+    stag = "" if not speed else "|speed=%s" % speed
+    h = lambda tag: os.path.join(cache_dir(), hashlib.sha1(("%s|%s|%s|%s%s" % (CACHE_VER, tag, key, text, stag)).encode("utf-8")).hexdigest()[:20] + ".wav")
     out_edge, out_win = h("edge"), h("win")
     if key.startswith("edge:") and os.path.isfile(out_edge) and os.path.getsize(out_edge) > 200:
         return out_edge, wav_seconds(out_edge), "cache"
     errs = []; reason = ""
     if key.startswith("edge:"):
         try:
-            _edge_wav(text, key[5:], out_edge)
+            _edge_wav(text, key[5:], out_edge, speed)
             return out_edge, wav_seconds(out_edge), key
         except Exception as e:
             reason = _reason_text(e); errs.append("online voice: %s" % e)
@@ -237,14 +249,15 @@ def synth(text, key):
     elif os.path.isfile(out_win) and os.path.getsize(out_win) > 200:
         return out_win, wav_seconds(out_win), "windows-cache"
     raw = out_win + ".sapi.wav"; used = ""
+    srate = int(round(float(speed or 0) * 2))
     try:
         if key.startswith("win:"):
-            used = key[4:]; tts.synthesize(text, raw, voice=used)
+            used = key[4:]; tts.synthesize(text, raw, voice=used, rate=srate)
         else:
             cul = culture_of(key)
             if cul.startswith("en"):
                 used = pick_windows_voice(installed_voices(), key) or ""
-                tts.synthesize(text, raw, voice=used or None)
+                tts.synthesize(text, raw, voice=used or None, rate=srate)
             else:
                 _sapi_culture(text, cul, raw); used = "Windows %s voice" % cul
         _to_wav(raw, out_win)
@@ -347,3 +360,41 @@ def export_video(items, out_path, progress=None, status=None):
     if rc != 0 or not os.path.isfile(out_path) or os.path.getsize(out_path) < 1000:
         raise RuntimeError("Video export failed: " + ((errbuf[0].decode("utf-8", "replace")[-400:]) if errbuf else "unknown"))
     return warns
+
+
+# ---------------------------------------------------------------- 1.6.6: natural voices for REX BOARD and EX STUDIO lip sync
+WIN_PREFIX = "Windows voice (offline) \u2013 "
+
+
+def board_voice_labels(windows_names=()):
+    """Voice picker for REX BOARD / EX STUDIO: the natural neural voices first, then every other neural voice
+    (English, Korean, Japanese female + male), then the installed offline Windows voices."""
+    labels = [lab for lab, _, _ in VOICES]
+    labels += [WIN_PREFIX + n for n in (windows_names or []) if WIN_PREFIX + n not in labels]
+    return labels
+
+
+def board_voice_key(label):
+    label = label or ""
+    for lab, k, _ in VOICES:
+        if lab == label:
+            return k
+    if label.startswith(WIN_PREFIX):
+        return "win:" + label[len(WIN_PREFIX):]
+    return DEFAULT_VOICE
+
+
+def board_synth(text, label, wav_path, speed=0):
+    """Speak `text` with the picked voice into wav_path (16-bit PCM WAV) using the Emblade Starheart Studio engine:
+    Microsoft neural voice online (sentence/clause chunking, human pauses, calm pace), installed Windows voice only
+    when offline or when an offline Windows voice was picked. Returns dict(engine, fallback, note, seconds)."""
+    key = board_voice_key(label)
+    src, sec, eng = synth(text, key, speed)
+    if not src:
+        raise ValueError("Type something to say first.")
+    if os.path.abspath(src) != os.path.abspath(wav_path):
+        shutil.copyfile(src, wav_path)
+    fb = bool(info.get("fallback"))
+    note = info.get("note", "") if fb else ""
+    return {"engine": eng, "fallback": fb, "note": note, "seconds": sec, "key": key,
+            "natural": str(eng) != "windows" and not str(eng).startswith("windows")}
