@@ -1,11 +1,20 @@
 {
-  "version": "1.6.5",
-  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.5/EX.CREATOR.STUDIO.Setup.1.6.5.exe",
-  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.5/EX.CREATOR.STUDIO.Setup.1.6.5.exe",
-  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.5/EX.CREATOR.STUDIO.Portable.1.6.5.exe",
-  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.5",
-  "sha256": "00e56ec28aaeb0c728c543b689c1e8b4db1669cd0eac396ffe2be730923b9a4c",
-  "portable_sha256": "9df3e5c8d5d4836a301edb1bb89f4d6a133eb5981d578927781f65c22732527c",
-  "released": "2026-12-21",
-  "notes": "New tab AGE OF CHICS™ beside Emblade Starheart Studio™: the same scene board (scenes, Add image, ARCHIVE, auto collage, narration voices, DOWNLOAD VIDEO MP4) with its own separate scenes and .ageofchics projects. Nothing else changed."
+  "version": "1.6.6",
+  "url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.6/EX.CREATOR.STUDIO.Setup.1.6.6.exe",
+  "installer_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.6/EX.CREATOR.STUDIO.Setup.1.6.6.exe",
+  "portable_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.6/EX.CREATOR.STUDIO.Portable.1.6.6.exe",
+  "release_url": "https://github.com/Teobokki/ex-creator-studio/releases/tag/v1.6.6",
+  "sha256": "f1c2f12d1b38ea7490be813a56cf675ba8e7fa1c1b6487c86d75a46237a4a0a4",
+  "portable_sha256": "6a5d165f644d8ac3f67be66f37666fec5327715398c16e3e0074dee14cd941bd",
+  "delta_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.6/EX.CREATOR.STUDIO.Delta.1.6.6.exe",
+  "delta_sha256": "e9943a6ecca961a1771d2bb8ede3f402e3196596d760e52088147fd5ff99df07",
+  "delta_size": 11969012,
+  "manifest_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.6/ecs-manifest-1.6.6.json",
+  "files_url": "https://github.com/Teobokki/ex-creator-studio/releases/download/v1.6.6/ecs-files-1.6.6.zip",
+  "changed_files": [
+    "EX CREATOR STUDIO.exe",
+    "_internal/base_library.zip"
+  ],
+  "released": "2026-12-31",
+  "notes": "Natural voices: REX BOARD and EX STUDIO lip sync now speak with the natural Microsoft neural voices (Ava default; Andrew, Emma, Brian and all other voices kept), with natural sentence pauses. Offline Windows voices stay as the fallback. Delta update: only 2 changed files are replaced."
 }
